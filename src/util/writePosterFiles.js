@@ -1,0 +1,108 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import { DIRS } from "../locations.js";
+
+const RARITIES = [
+  "common",
+  "uncommon",
+  "rare",
+  "legendary",
+];
+
+function getRandomRarity() {
+  return RARITIES[Math.floor(Math.random() * RARITIES.length)];
+}
+
+function capitalize(value) {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+export default async function writePosterFiles(count) {
+  const collection = process.argv[2] || "posters";
+
+  const collectionLower = collection.toLowerCase();
+  const collectionDirectory = path.join(
+    DIRS.results,
+    collection,
+  );
+
+  await fs.mkdir(collectionDirectory, {
+    recursive: true,
+  });
+
+  const itemsOutput = path.join(
+    collectionDirectory,
+    `${collection}_Items.txt`,
+  );
+
+  const registryOutput = path.join(
+    collectionDirectory,
+    `${collection}_poster_registry.lua`,
+  );
+
+  const itemBlocks = [];
+  const registryBlocks = [];
+
+  for (let index = 0; index < count; index += 1) {
+    const id = String(index + 1).padStart(2, "0");
+    const rarity = getRandomRarity();
+    const rarityDisplayName = capitalize(rarity);
+
+    const itemName = `${collection}Poster${id}`;
+    const displayName =
+      `${collection} Poster ${id} (${rarityDisplayName})`;
+
+    const assetName =
+      `${collectionLower}_poster_${id}`;
+
+    itemBlocks.push(`    item ${itemName}
+    {
+        ItemType = base:normal,
+        DisplayName = ${displayName},
+        Icon = ${assetName}_icon,
+        Weight = 0.1,
+        DisplayCategory = Literature,
+        WorldStaticModel = Base.Newspaper_Ground,
+    }`);
+
+    registryBlocks.push(`THEPosterMod.Posters["THEPosterMod.${itemName}"] = {
+    displayName = "${displayName}",
+    northSprite = "${assetName}_1",
+    westSprite = "${assetName}_0",
+    soundEffect = {
+        male = "THEPosterMod_MaleMoanSound01",
+        female = "THEPosterMod_FemaleMoanSound01",
+    },
+    loop = true,
+    previewTexture = "media/textures/PosterPreviews/${assetName}_preview.png",
+    rarity = "${rarity}",
+    requiresWall = true,
+    previewEffects = THEPosterMod.PreviewEffectPresets.exciting,
+}`);
+  }
+
+  const itemsContents = `module THEPosterMod
+{
+${itemBlocks.join("\n\n")}
+}
+`;
+
+  const registryContents = `require "THEPosterRegistry"\n\n${registryBlocks.join("\n\n")}
+`;
+
+  await Promise.all([
+    fs.writeFile(
+      itemsOutput,
+      itemsContents,
+      "utf8",
+    ),
+    fs.writeFile(
+      registryOutput,
+      registryContents,
+      "utf8",
+    ),
+  ]);
+
+  console.log(`✓ Created ${itemsOutput}`);
+  console.log(`✓ Created ${registryOutput}`);
+}

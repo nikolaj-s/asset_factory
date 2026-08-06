@@ -28,6 +28,8 @@ async function processPoster(image) {
     `${image.name}_texture.png`,
   );
 
+  console.log(textureOutput)
+
   await makeIcon(image.input, iconOutput);
   await makePreview(image.input, previewOutput);
   await makeTexture(image.input, textureOutput);

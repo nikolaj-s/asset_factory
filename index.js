@@ -8,12 +8,15 @@ import { DIRS, FILES, ROOT } from "./src/locations.js";
 
 import { makeIcon } from "./src/util/makeIcon.js";
 import processPoster from "./src/processPoster.js";
+import writePosterFiles from "./src/util/writePosterFiles.js";
 
 let IMAGE_COUNTER = 0;
 
+const COLLECTION_NAME = process.argv[2];
+
 async function main() {
-console.log(process.argv[2])
-  if (!process.argv[2] || process.argv[2]?.length < 2) return console.error("Invalid or missing collection name!");
+  
+  if (!COLLECTION_NAME || COLLECTION_NAME < 2) return console.error("Invalid or missing collection name!");
 
   await createFolders();
 
@@ -44,6 +47,10 @@ console.log(process.argv[2])
       console.error(error instanceof Error ? error.stack : error);
 
     }
+  }
+
+  if (IMAGE_COUNTER > 0) {
+    writePosterFiles(IMAGE_COUNTER);
   }
 
   console.log(

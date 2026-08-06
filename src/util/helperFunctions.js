@@ -37,7 +37,9 @@ async function createFolders() {
 
 function outputName(fileName, key) {
 
-    return `${COLLECTION_NAME}_poster_${key}`;
+  const id = (key + 1).toString().padStart(2, "0");
+
+  return `${COLLECTION_NAME}_poster_${id}`;
 }
 
 async function getImages() {
