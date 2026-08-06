@@ -22,7 +22,7 @@ export async function makeIcon(input, output) {
 
   const layers = [{ input: art, gravity: "centre" }];
 
-  if (await fileExists(FILES.iconFrame) && process.argv[3] === 'nsfw') {
+  if (await fileExists(FILES.iconFrame) && process.argv[3]?.toLowerCase() === 'nsfw') {
     layers.push({
       input: await exactCanvas(FILES.iconFrame, size, size),
       left: 0,

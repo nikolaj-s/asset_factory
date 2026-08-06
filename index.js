@@ -12,6 +12,9 @@ import processPoster from "./src/processPoster.js";
 let IMAGE_COUNTER = 0;
 
 async function main() {
+console.log(process.argv[2])
+  if (!process.argv[2] || process.argv[2]?.length < 2) return console.error("Invalid or missing collection name!");
+
   await createFolders();
 
   const images = await getImages();

@@ -4,6 +4,8 @@ import sharp from "sharp";
 import { DIRS , FILES, ROOT} from "../locations.js";
 import { CONFIG, TRANSPARENT } from "../config/config.js";
 
+const COLLECTION_NAME = process.argv[2];
+
 const EXTENSIONS = new Set([
   ".png",
   ".jpg",
@@ -27,17 +29,15 @@ async function createFolders() {
   await Promise.all([
     fs.mkdir(DIRS.src, { recursive: true }),
     fs.mkdir(DIRS.templates, { recursive: true }),
-    fs.mkdir(path.join(DIRS.results, "icons"), { recursive: true }),
-    fs.mkdir(path.join(DIRS.results, "previews"), { recursive: true }),
-    fs.mkdir(path.join(DIRS.results, "textures"), { recursive: true }),
+    fs.mkdir(path.join(DIRS.results, COLLECTION_NAME, "icons"), { recursive: true }),
+    fs.mkdir(path.join(DIRS.results, COLLECTION_NAME, "previews"), { recursive: true }),
+    fs.mkdir(path.join(DIRS.results, COLLECTION_NAME, "textures"), { recursive: true }),
   ]);
 }
 
 function outputName(fileName, key) {
 
-    const NAME = process.argv[2] || "DEFAULT";
-
-    return `${NAME}_poster_${key}`;
+    return `${COLLECTION_NAME}_poster_${key}`;
 }
 
 async function getImages() {
