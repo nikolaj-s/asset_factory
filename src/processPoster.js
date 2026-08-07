@@ -11,7 +11,7 @@ async function processPoster(image) {
     DIRS.results,
     COLLECTION_NAME,
     "icons",
-    `Item_${image.name}.png`,
+    `${image.name}_icon.png`,
   );
 
   const previewOutput = path.join(

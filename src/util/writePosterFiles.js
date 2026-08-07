@@ -50,7 +50,7 @@ export default async function writePosterFiles(count) {
 
     const itemName = `${collection}Poster${id}`;
     const displayName =
-      `${collection} Poster ${id} (${rarityDisplayName})`;
+      `${collection.replaceAll("_", " ").replace(/(^\w|\s\w)/g, m => m.toUpperCase())} Poster ${id} (${rarityDisplayName})`;
 
     const assetName =
       `${collectionLower}_poster_${id}`;
@@ -59,7 +59,7 @@ export default async function writePosterFiles(count) {
     {
         ItemType = base:normal,
         DisplayName = ${displayName},
-        Icon = ${assetName}_icon,
+        Icon = ${collection}_icons/${assetName}_icon,
         Weight = 0.1,
         DisplayCategory = Literature,
         WorldStaticModel = Base.Newspaper_Ground,
@@ -67,14 +67,14 @@ export default async function writePosterFiles(count) {
 
     registryBlocks.push(`THEPosterMod.Posters["THEPosterMod.${itemName}"] = {
     displayName = "${displayName}",
-    northSprite = "${assetName}_1",
-    westSprite = "${assetName}_0",
+    northSprite = "${assetName}_texture_1",
+    westSprite = "${assetName}_texture_0",
     soundEffect = {
         male = "THEPosterMod_MaleMoanSound01",
         female = "THEPosterMod_FemaleMoanSound01",
     },
     loop = true,
-    previewTexture = "media/textures/PosterPreviews/${assetName}_preview.png",
+    previewTexture = "media/textures/${collection}_previews/${assetName}_preview.png",
     rarity = "${rarity}",
     requiresWall = true,
     previewEffects = THEPosterMod.PreviewEffectPresets.exciting,

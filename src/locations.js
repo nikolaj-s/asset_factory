@@ -3,7 +3,7 @@ import path from "node:path";
 export const ROOT = process.cwd();
 
 export const DIRS = {
-  src: path.join(ROOT, "imageSource"),
+  src: path.join(ROOT, ("imageSource")),
   results: path.join(ROOT, "results"),
   templates: path.join(ROOT, "templates"),
 };
