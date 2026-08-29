@@ -9,6 +9,8 @@ import { DIRS, FILES, ROOT } from "./src/locations.js";
 import { makeIcon } from "./src/util/makeIcon.js";
 import processPoster from "./src/processPoster.js";
 import writePosterFiles from "./src/util/writePosterFiles.js";
+import { compileOneXTileSheet } from "./src/util/compileOneXTileSheet.js";
+import { compileTwoXTileSheet } from "./src/util/compileTwoXTileSheet.js";
 
 let IMAGE_COUNTER = 0;
 
@@ -31,11 +33,19 @@ async function main() {
 
   let failures = 0;
 
+  const oneXPosters = [];
+
+  const twoXPosters = [];
+
   for (const image of images) {
 
     try {
 
-      await processPoster(image);
+      let poster = await processPoster(image);
+
+      oneXPosters.push(poster.replace('\\2x', ''))
+
+      twoXPosters.push(poster);
 
       IMAGE_COUNTER++;
     } catch (error) {
@@ -56,6 +66,18 @@ async function main() {
   console.log(
     `\nComplete: ${images.length - failures} succeeded, ${failures} failed.`,
   );
+
+  await compileOneXTileSheet(oneXPosters, path.join(DIRS.results, COLLECTION_NAME, 'Tiles/', `${COLLECTION_NAME}_texture.png`));
+
+  await compileTwoXTileSheet(twoXPosters, path.join(DIRS.results, COLLECTION_NAME, 'Tiles/2x/', `${COLLECTION_NAME}_texture.png`))
+
+  for (let i = 0; i < oneXPosters.length; i++) {
+
+    fs.rm(oneXPosters[i])
+
+    fs.rm(twoXPosters[i])
+
+  }
 
   if (failures > 0) {
     process.exitCode = 1;

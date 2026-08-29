@@ -51,6 +51,13 @@ export async function makePreview(input, output) {
         blend: CONFIG.preview.blend,
       },
     ])
-    .png()
+    .png({
+      compressionLevel: 9,
+      adaptiveFiltering: true,
+      palette: true,
+      quality: 85,
+      colours: 256,
+      effort: 10,
+    })
     .toFile(output);
 }

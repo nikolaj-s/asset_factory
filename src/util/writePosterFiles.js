@@ -17,6 +17,8 @@ function capitalize(value) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
+const COLLECTION_NAME = process.argv[2];
+
 export default async function writePosterFiles(count) {
   const collection = process.argv[2] || "posters";
 
@@ -43,7 +45,10 @@ export default async function writePosterFiles(count) {
   const itemBlocks = [];
   const registryBlocks = [];
 
+  let spriteCounter = 0;
+
   for (let index = 0; index < count; index += 1) {
+
     const id = String(index + 1).padStart(2, "0");
     const rarity = getRandomRarity();
     const rarityDisplayName = capitalize(rarity);
@@ -56,29 +61,26 @@ export default async function writePosterFiles(count) {
       `${collectionLower}_poster_${id}`;
 
     itemBlocks.push(`    item ${itemName}
-    {
-        ItemType = base:normal,
-        DisplayName = ${displayName},
-        Icon = ${collection}_icons/${assetName}_icon,
-        Weight = 0.1,
-        DisplayCategory = Literature,
-        WorldStaticModel = Base.Newspaper_Ground,
+        {
+            ItemType = base:normal,
+            DisplayName = ${displayName},
+            Icon = ${collection}_icons/${assetName}_icon,
+            Weight = 0.1,
+            DisplayCategory = Literature,
+            WorldStaticModel = Base.Newspaper_Ground,
+        }`);
+
+        registryBlocks.push(`THEPosterMod.Posters["THEPosterMod.${itemName}"] = {
+        displayName = "${displayName}",
+        westSprite = "${process.argv[2]}_texture_${spriteCounter}",
+        northSprite = "${process.argv[2]}_texture_${spriteCounter + 1}",
+        previewTexture = "media/textures/${collection}_previews/${assetName}_preview.png",
+        rarity = "${rarity}",
+        requiresWall = true,
+        previewEffects = THEPosterMod.PreviewEffectPresets.exciting,
     }`);
 
-    registryBlocks.push(`THEPosterMod.Posters["THEPosterMod.${itemName}"] = {
-    displayName = "${displayName}",
-    northSprite = "${assetName}_texture_1",
-    westSprite = "${assetName}_texture_0",
-    soundEffect = {
-        male = "THEPosterMod_MaleMoanSound01",
-        female = "THEPosterMod_FemaleMoanSound01",
-    },
-    loop = true,
-    previewTexture = "media/textures/${collection}_previews/${assetName}_preview.png",
-    rarity = "${rarity}",
-    requiresWall = true,
-    previewEffects = THEPosterMod.PreviewEffectPresets.exciting,
-}`);
+    spriteCounter+=2;
   }
 
   const itemsContents = `module THEPosterMod

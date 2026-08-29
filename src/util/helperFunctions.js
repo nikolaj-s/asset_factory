@@ -29,9 +29,9 @@ async function createFolders() {
   await Promise.all([
     fs.mkdir(DIRS.src, { recursive: true }),
     fs.mkdir(DIRS.templates, { recursive: true }),
-    fs.mkdir(path.join(DIRS.results, COLLECTION_NAME, "icons"), { recursive: true }),
-    fs.mkdir(path.join(DIRS.results, COLLECTION_NAME, "previews"), { recursive: true }),
-    fs.mkdir(path.join(DIRS.results, COLLECTION_NAME, "textures"), { recursive: true }),
+    fs.mkdir(path.join(DIRS.results, COLLECTION_NAME, `Item_${COLLECTION_NAME}_icons`), { recursive: true }),
+    fs.mkdir(path.join(DIRS.results, COLLECTION_NAME, `${COLLECTION_NAME}_previews`), { recursive: true }),
+    fs.mkdir(path.join(DIRS.results, COLLECTION_NAME, "Tiles/2x"), { recursive: true }),
   ]);
 }
 
@@ -170,34 +170,80 @@ async function getFlatTextureSize(input) {
 
 
 async function makeSkewedArt(input, settings) {
-  const flatSize = await getFlatTextureSize(input);
+  const logicalFlatSize = await getFlatTextureSize(input);
 
+  const renderScale = Math.max(
+    1,
+    Number(CONFIG.texture.renderScale) || 1,
+  );
+
+  const renderWidth = Math.max(
+    1,
+    Math.round(logicalFlatSize.width * renderScale),
+  );
+
+  const renderHeight = Math.max(
+    1,
+    Math.round(logicalFlatSize.height * renderScale),
+  );
+
+  /*
+   * Resize directly from the original source to the oversampled working
+   * dimensions. Do not create the 56x100 version first and enlarge it.
+   */
+  console.log(input)
   const flat = await sharp(input)
     .rotate()
-    .resize(flatSize.width, flatSize.height, {
+    .resize({
+      width: renderWidth,
+      height: renderHeight,
       fit: "fill",
       position: "centre",
+      kernel: sharp.kernel.lanczos3,
+      withoutEnlargement: false,
     })
     .ensureAlpha()
-    .png()
+    .png({
+      compressionLevel: 9,
+      palette: false,
+    })
     .toBuffer();
 
+  /*
+   * Keep the affine matrix unchanged. Because the input is 4x larger,
+   * the transformed result will also be approximately 4x larger.
+   */
   const transformed = await sharp(flat)
     .affine(settings.matrix, {
       background: TRANSPARENT,
       interpolator: sharp.interpolators.nohalo,
     })
-    .trim({ background: TRANSPARENT })
+    .trim({
+      background: TRANSPARENT,
+    })
     .ensureAlpha()
-    .png()
-    .toBuffer({ resolveWithObject: true });
+    .png({
+      compressionLevel: 9,
+      palette: false,
+    })
+    .toBuffer({
+      resolveWithObject: true,
+    });
 
   return {
     buffer: transformed.data,
+
+    // High-resolution working dimensions.
     width: transformed.info.width,
     height: transformed.info.height,
-    flatWidth: flatSize.width,
-    flatHeight: flatSize.height,
+
+    // Logical final dimensions before oversampling.
+    flatWidth: logicalFlatSize.width,
+    flatHeight: logicalFlatSize.height,
+
+    renderWidth,
+    renderHeight,
+    renderScale,
   };
 }
 

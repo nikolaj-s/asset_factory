@@ -9,41 +9,79 @@ export const CONFIG = {
   preview: {
     maxSize: 640,
     artworkScale: 0.84,
-    blend: "multiply", // Change to "over" for no paper texture blending.
+    blend: "multiply",
   },
 
   texture: {
+    /*
+     * Two side-by-side 2× sprites:
+     *
+     * North: 128×256
+     * West:  128×256
+     * Sheet: 256×256
+     */
     width: 256,
     height: 256,
 
-    // Final sheet layout:
-    // north = left 128x256 cell
-    // west  = right 128x256 cell
     cellWidth: 128,
     cellHeight: 256,
 
-    // The uploaded reference is effectively a vertical shear:
-    // portrait flat size 56x100 -> transformed size 56x130.
-    // These limits also allow landscape and square posters while preserving
-    // their original aspect ratio.
-    flatMaxWidth: 100,
-    flatMaxHeight: 100,
-    transformedMaxHeight: 130,
+    renderScale: 8,
     shear: 0.53,
+    /*
+     * Initial flat-art limits before the affine transformation.
+     */
+    flatMaxWidth: 100,
+    flatMaxHeight: 110,
 
-    // Procedural masking tape drawn over the transformed poster.
-    // Disable this or change the dimensions/opacity to suit your tile style.
+    /*
+     * Fallback transformed limits.
+     */
+    transformedMaxWidth: 62,
+    transformedMaxHeight: 130,
+
+    cellPaddingX: 2,
+    cellPaddingY: 2,
+
+    /*
+     * Prevent makeCell from enlarging posters beyond the dimensions
+     * produced by makeSkewedArt.
+     */
+    maximizeArtwork: false,
+
+   
+
+   output: {
+      sharpenSigma: 0.35,
+      sharpenM1: 0.45,
+      sharpenM2: 0.8,
+      saturation: 1.02,
+      brightness: 1.0,
+    },
+
+    landscapeCrop: {
+      enabled: false,
+    },
+
     tape: {
+      enabled: false,
+    },
+
+    thumbtacks: {
       enabled: true,
-      width: 18,
-      height: 6,
-      cornerInset: 2,
-      colour: "#d8c793",
-      highlightColour: "#fff0bd",
-      opacity: 0.86,
-      shadowOpacity: 0.22,
-      leftAngleOffset: 42,
-      rightAngleOffset: -42,
+
+      radius: 2.6,
+      insetX: 6,
+      insetY: 6,
+
+      colour: "#a62d2d",
+      rimColour: "#641919",
+      highlightColour: "#ffd0c7",
+
+      shadowColour: "#000000",
+      shadowOpacity: 0.35,
+      shadowOffsetX: 1.4,
+      shadowOffsetY: 1.6,
     },
 
     north: {
@@ -51,11 +89,8 @@ export const CONFIG = {
         [1, 0],
         [-0.53, 1],
       ],
-
-      // Reference position inside the left 128x256 cell.
-      // A 56px-wide portrait lands at x=23 and finishes at y=148.
-      centerX: 51,
-      bottom: 149, // Exclusive bottom edge.
+      centerX: 33,
+      bottom: 139,
     },
 
     west: {
@@ -63,13 +98,27 @@ export const CONFIG = {
         [1, 0],
         [0.53, 1],
       ],
+      centerX: 97,
+      bottom: 139,
+    },
 
-      // Reference position inside the right 128x256 cell.
-      // A 56px-wide portrait lands at local x=51 / sheet x=179.
-      centerX: 79,
-      bottom: 149, // Exclusive bottom edge.
+     landscape: {
+      transformedMaxWidth: 60,
+      transformedMaxHeight: 82,
+      bottom: 139,
+    },
+
+    portrait: {
+      transformedMaxWidth: 62,
+      transformedMaxHeight: 140,
+      bottom: 139,
     },
   },
 };
 
-export const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
+export const TRANSPARENT = {
+  r: 0,
+  g: 0,
+  b: 0,
+  alpha: 0,
+};
